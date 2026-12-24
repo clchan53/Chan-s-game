@@ -9,7 +9,9 @@ const SUBJECT_CONFIG = {
   math: { name: "數學挑戰", badgeClass: "badge-math" },
   english: { name: "英文樂園", badgeClass: "badge-english" },
   chinese: { name: "中文天地", badgeClass: "badge-chinese" },
-  science: { name: "科學探索", badgeClass: "badge-science" }
+  science: { name: "科學探索", badgeClass: "badge-science" },
+  fillblank: { name: "詞語填充", badgeClass: "badge-fillblank" },
+  enfill: { name: "英文填充", badgeClass: "badge-enfill" }
 };
 
 // 科學科單元中繼資料
@@ -138,6 +140,182 @@ const SCIENCE_BANK = [
   { module: "m4", category: "M4: The Earth", emoji: "🌍", prompt: "Which planet do we live on? (\"This is the ___.\")", zhHint: "我們居住在哪一個星球？（這是＿＿＿。）", answer: "Earth", distractors: ["Ocean", "Land", "Atmosphere"], speakText: "This is the Earth.", speakAfterAnswer: true, isTrueFalse: false }
 ];
 
+// 中文詞語填充：15 個指定詞語清單（依圖片編號順序）
+const FILLBLANK_WORDS = [
+  "蜜蜂", "叫醒", "活潑", "神奇", "喜歡",
+  "怎樣", "運動", "追趕", "水果", "請求",
+  "時候", "經過", "準時", "遊戲", "甚麼"
+];
+
+// 中文詞語填充題庫（每個詞語備有 2 句無歧義例句，共 30 句，每回合 15 題涵蓋全數 15 詞）
+const FILLBLANK_BANK = [
+  {
+    word: "蜜蜂",
+    sentences: [
+      { emoji: "🐝🌸", before: "花園裡有一隻小", after: "在花朵上採蜜。", distractors: ["水果", "遊戲", "運動"] },
+      { emoji: "🐝✨", before: "勤勞的小", after: "嗡嗡嗡地飛來飛去。", distractors: ["水果", "時候", "喜歡"] }
+    ]
+  },
+  {
+    word: "叫醒",
+    sentences: [
+      { emoji: "⏰👧", before: "每天早上，鬧鐘都會把小美", after: "。", distractors: ["經過", "喜歡", "準時"] },
+      { emoji: "🛏️☀️", before: "媽媽輕輕拍拍弟弟，把他從睡夢中", after: "。", distractors: ["請求", "追趕", "運動"] }
+    ]
+  },
+  {
+    word: "活潑",
+    sentences: [
+      { emoji: "🐶✨", before: "這隻小狗很", after: "，整天在草地上跑來跑去。", distractors: ["準時", "甚麼", "經過"] },
+      { emoji: "👧🎈", before: "妹妹性格開朗又", after: "，大家都很愛跟她玩。", distractors: ["怎樣", "時候", "水果"] }
+    ]
+  },
+  {
+    word: "神奇",
+    sentences: [
+      { emoji: "🪄🐇", before: "魔術師從空帽子裡變出一隻白兔，真是太", after: "了！", distractors: ["準時", "運動", "水果"] },
+      { emoji: "🖌️✨", before: "這支", after: "的畫筆畫出來的東西都會動起來。", distractors: ["經過", "叫醒", "時候"] }
+    ]
+  },
+  {
+    word: "喜歡",
+    sentences: [
+      { emoji: "❤️🚲", before: "我最", after: "在週末和爸爸一起去公園騎單車。", distractors: ["經過", "準時", "甚麼"] },
+      { emoji: "📚🦖", before: "哥哥很", after: "看恐龍圖書，每天都會讀一會兒。", distractors: ["叫醒", "請求", "時候"] }
+    ]
+  },
+  {
+    word: "怎樣",
+    sentences: [
+      { emoji: "🤔🗺️", before: "請問去圖書館應該", after: "走呢？", distractors: ["準時", "神奇", "蜜蜂"] },
+      { emoji: "🧮🤔", before: "這道數學題有點難，你可以教我", after: "計算嗎？", distractors: ["活潑", "水果", "遊戲"] }
+    ]
+  },
+  {
+    word: "運動",
+    sentences: [
+      { emoji: "🏃‍♂️💪", before: "每天做適量的", after: "，身體才會強壯健康。", distractors: ["蜜蜂", "甚麼", "準時"] },
+      { emoji: "⚽🏊", before: "跑步、游泳和打籃球都是很好的", after: "。", distractors: ["水果", "請求", "時候"] }
+    ]
+  },
+  {
+    word: "追趕",
+    sentences: [
+      { emoji: "🐱🦋", before: "小貓在草地上不停地", after: "一隻飛舞的蝴蝶。", distractors: ["準時", "神奇", "水果"] },
+      { emoji: "🏃💨", before: "警察叔叔快步向前，終於", after: "上逃跑的小偷。", distractors: ["喜歡", "活潑", "遊戲"] }
+    ]
+  },
+  {
+    word: "水果",
+    sentences: [
+      { emoji: "🍎🍌", before: "蘋果、香蕉和橙子都是營養豐富的", after: "。", distractors: ["遊戲", "運動", "蜜蜂"] },
+      { emoji: "🍇🍊", before: "晚飯後，媽媽切了一盤香甜的", after: "給大家吃。", distractors: ["蜜蜂", "時候", "怎樣"] }
+    ]
+  },
+  {
+    word: "請求",
+    sentences: [
+      { emoji: "🙏👩‍🏫", before: "小華禮貌地向老師", after: "幫忙，老師微笑著答應了。", distractors: ["經過", "追趕", "叫醒"] },
+      { emoji: "✏️🙏", before: "弟弟因為忘記帶橡皮擦，只好", after: "同學借他用一下。", distractors: ["經過", "準時", "活潑"] }
+    ]
+  },
+  {
+    word: "時候",
+    sentences: [
+      { emoji: "🌧️☂️", before: "下雨的", after: "，出門記得要帶雨傘。", distractors: ["水果", "遊戲", "蜜蜂"] },
+      { emoji: "🚦🚶", before: "過馬路的", after: "，我們要先看清楚左右兩邊的車輛。", distractors: ["運動", "神奇", "活潑"] }
+    ]
+  },
+  {
+    word: "經過",
+    sentences: [
+      { emoji: "🚶‍♂️🥐", before: "每天上學時，我都會", after: "一間香噴噴的麵包店。", distractors: ["準時", "活潑", "甚麼"] },
+      { emoji: "🚌🌳", before: "巴士剛才", after: "公園門口，現在已經開遠了。", distractors: ["叫醒", "請求", "水果"] }
+    ]
+  },
+  {
+    word: "準時",
+    sentences: [
+      { emoji: "⌚🏫", before: "小明是個好學生，每天早上都會", after: "回到學校，從不遲到。", distractors: ["神奇", "水果", "甚麼"] },
+      { emoji: "🚆⌚", before: "火車在上午九點", after: "開出，一分鐘也沒有延誤。", distractors: ["活潑", "喜歡", "蜜蜂"] }
+    ]
+  },
+  {
+    word: "遊戲",
+    sentences: [
+      { emoji: "🤸‍♂️🎲", before: "小息時，同學們在操場上一起玩捉迷藏", after: "。", distractors: ["水果", "蜜蜂", "時候"] },
+      { emoji: "🧩😊", before: "這個拼圖", after: "很有趣，我和妹妹玩得很開心。", distractors: ["運動", "蜜蜂", "請求"] }
+    ]
+  },
+  {
+    word: "甚麼",
+    sentences: [
+      { emoji: "🎒❓", before: "你的書包裡裝著", after: "東西，怎麼這麼重？", distractors: ["準時", "經過", "運動"] },
+      { emoji: "🍱❓", before: "請問你今天午餐想吃", after: "呢？", distractors: ["活潑", "叫醒", "經過"] }
+    ]
+  }
+];
+
+// 英文短文填充：考試範圍 8 個固定選項（對應 is (not) / am (not) / are (not) / has / have）
+const ENFILL_OPTIONS = ["is", "is not", "am", "am not", "are", "are not", "has", "have"];
+
+// 英文短文填充：文法秘笈對照表
+const ENFILL_GRAMMAR_TIPS = [
+  "👤 I（我）→ 「是」用 am / am not ｜ 「有」用 have",
+  "🐾 He / She / It / 單數名詞 → 「是」用 is / is not ｜ 「有」用 has",
+  "👨‍👩‍👧‍👦 We / They / You / 複數（A and B）→ 「是」用 are / are not ｜ 「有」用 have",
+  "🔎 留意上下文反義線索（如 small ↔ big、love ↔ afraid、early ↔ late），需要否定時記得加 not！"
+];
+
+// 英文短文填充題庫（3 篇 10 格情境短文，共 30 題，對應模擬試題與考試範圍）
+const ENFILL_STORIES = {
+  s1: {
+    title: "短文1：Amy 的小兔",
+    items: [
+      { emoji: "👧", before: "My name ", after: " Amy.", answer: "is", zhHint: "「My name（我的名字）」是單數，介紹名字用 is。" },
+      { emoji: "🎂", before: "I ", after: " six years old.", answer: "am", zhHint: "主詞是 I（我），表示年齡要用 am。" },
+      { emoji: "🐰🏠", before: "I ", after: " a small rabbit at home.", answer: "have", zhHint: "主詞是 I（我），表示「擁有」要用 have（不是 has）。" },
+      { emoji: "🐰📏", before: "I have a small rabbit at home. It ", after: " big.", answer: "is not", zhHint: "前一句說兔子是 small（小），所以牠「不是」big → 用 is not。" },
+      { emoji: "🐰👂", before: "It ", after: " long ears.", answer: "has", zhHint: "主詞是 It（單數動物），表示「有長耳朵」要用 has。" },
+      { emoji: "👦👧🐰", before: "My brother and I ", after: " kind to our rabbit.", answer: "are", zhHint: "「My brother and I」是兩個人（複數），配 are。" },
+      { emoji: "👫🐾", before: "My friends May and Roy ", after: " animal lovers too.", answer: "are", zhHint: "「May and Roy」是兩個人，表示「是愛動物的人」，用 are。" },
+      { emoji: "🐠🏫", before: "They ", after: " a fish tank in their classroom.", answer: "have", zhHint: "主詞是 They（他們），表示「擁有一個魚缸」要用 have。" },
+      { emoji: "😊🐾", before: "We ", after: " happy when we play with animals.", answer: "are", zhHint: "主詞是 We（我們），配形容詞 happy 要用 are。" },
+      { emoji: "❤️🐰", before: "We love animals so we ", after: " afraid of them.", answer: "are not", zhHint: "前面說很愛動物（love animals），所以「不害怕」→ 用 are not。" }
+    ]
+  },
+  s2: {
+    title: "短文2：Tom 的校園",
+    items: [
+      { emoji: "👦", before: "Hello! My name ", after: " Tom.", answer: "is", zhHint: "「My name」是單數，介紹名字用 is。" },
+      { emoji: "🎒", before: "I ", after: " a Primary 1 student.", answer: "am", zhHint: "主詞是 I（我），介紹身分要用 am。" },
+      { emoji: "⏰🏫", before: "I always go to school early. I ", after: " late for school.", answer: "am not", zhHint: "前面說總是早到（early），所以「沒有遲到」→ I 配 am not。" },
+      { emoji: "💙🎒", before: "I ", after: " a blue schoolbag.", answer: "have", zhHint: "主詞是 I（我），表示「擁有書包」要用 have。" },
+      { emoji: "🧑✨", before: "My best friend Leo ", after: " tall and polite.", answer: "is", zhHint: "「My best friend Leo」是一個人（單數），配形容詞用 is。" },
+      { emoji: "🐶🐶", before: "He ", after: " two cute puppies at home.", answer: "has", zhHint: "主詞是 He（單數），表示「有兩隻小狗」要用 has。" },
+      { emoji: "👦👦🏫", before: "Leo and I ", after: " in Class 1A.", answer: "are", zhHint: "「Leo and I」是兩個人（複數），配 are。" },
+      { emoji: "✨🏫", before: "Our classroom ", after: " dirty. It is very clean.", answer: "is not", zhHint: "後面說很乾淨（very clean），所以「不髒」→ 單數配 is not。" },
+      { emoji: "👩‍🏫👨‍🏫", before: "Miss Chan and Mr. Wong ", after: " our teachers.", answer: "are", zhHint: "兩位老師是複數，表示「是我們的老師」要用 are。" },
+      { emoji: "📚📖", before: "We ", after: " many storybooks in the reading corner.", answer: "have", zhHint: "主詞是 We（我們），表示「有很多故事書」要用 have。" }
+    ]
+  },
+  s3: {
+    title: "短文3：公園與寵物",
+    items: [
+      { emoji: "☀️🌳", before: "Today ", after: " Sunday. My family goes to the park.", answer: "is", zhHint: "「Today（今天）」是單數，配 is。" },
+      { emoji: "👧⚽", before: "My sister Kitty ", after: " a red ball.", answer: "has", zhHint: "「My sister Kitty」是一個人（單數），表示「擁有」用 has。" },
+      { emoji: "🐦💛", before: "Look at that bird! It ", after: " black. It is yellow.", answer: "is not", zhHint: "後面說牠是黃色（yellow），所以「不是黑色」→ It 配 is not。" },
+      { emoji: "🐦🪶", before: "The bird ", after: " two small wings.", answer: "has", zhHint: "「The bird」是一隻鳥（單數），表示「有翅膀」用 has。" },
+      { emoji: "🐶❤️", before: "I like dogs, so I ", after: " scared of them.", answer: "am not", zhHint: "前面說喜歡狗（like dogs），所以「不害怕」→ I 配 am not。" },
+      { emoji: "👨‍👩‍👧🪑", before: "My parents ", after: " sitting on the bench.", answer: "are", zhHint: "「My parents（父母）」是兩個人（複數），配 are。" },
+      { emoji: "🍎💧", before: "They ", after: " some apples and water in the bag.", answer: "have", zhHint: "主詞是 They（他們），表示「擁有蘋果和水」用 have。" },
+      { emoji: "🌳🌳", before: "The trees in the park ", after: " tall and green.", answer: "are", zhHint: "「The trees」是複數名詞，配形容詞用 are。" },
+      { emoji: "👧👦🎈", before: "Kitty and I ", after: " tired. We still want to play!", answer: "are not", zhHint: "後面說還想繼續玩（still want to play），所以「不累」→ 複數配 are not。" },
+      { emoji: "👨‍👩‍👧‍👦😊", before: "I ", after: " a wonderful time with my family.", answer: "have", zhHint: "主詞是 I（我），固定搭配 have a wonderful time 用 have。" }
+    ]
+  }
+};
+
 // 應用程式執行狀態
 const state = {
   stats: {
@@ -148,6 +326,7 @@ const state = {
   },
   subject: "math",
   scienceModule: "all",
+  enfillStory: "s1",
   questions: [],
   currentIndex: 0,
   roundStars: 0,
@@ -155,6 +334,7 @@ const state = {
   answered: false,
   showMathHint: true,
   showZhHint: false,
+  showWordBank: false,
   isReviewMode: false
 };
 
@@ -173,8 +353,11 @@ const dom = {
   roundStars: document.getElementById("round-stars"),
   progressFill: document.getElementById("progress-fill"),
   scienceModuleBar: document.getElementById("science-module-bar"),
+  enfillStoryBar: document.getElementById("enfill-story-bar"),
   categoryTag: document.getElementById("category-tag"),
   hintToggleBtn: document.getElementById("hint-toggle-btn"),
+  wordbankBtn: document.getElementById("wordbank-btn"),
+  wordbankPanel: document.getElementById("wordbank-panel"),
   zhHintBtn: document.getElementById("zh-hint-btn"),
   speakBtn: document.getElementById("speak-btn"),
   visualAid: document.getElementById("visual-aid"),
@@ -322,14 +505,14 @@ function playCompleteSound() {
 }
 
 /**
- * 使用瀏覽器內建語音合成朗讀英文
+ * 使用瀏覽器內建語音合成朗讀文字（支援英文 en-US 與粵語 zh-HK）
  */
-function speakEnglish(text) {
+function speakText(text, lang = "en-US") {
   if (!text || !("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US";
+    utterance.lang = lang;
     utterance.rate = 0.85;
     window.speechSynthesis.speak(utterance);
   } catch (err) {
@@ -490,6 +673,67 @@ function pickScienceQuestions(moduleKey) {
 }
 
 /**
+ * 產生中文 15 個指定詞語的供詞填充題目（每回合涵蓋全部 15 個詞語）
+ */
+function generateFillBlankQuestions() {
+  return shuffleArray(FILLBLANK_BANK).map((entry) => {
+    const picked = entry.sentences[randomInt(0, entry.sentences.length - 1)];
+    return {
+      subject: "fillblank",
+      category: "供詞填充",
+      emoji: picked.emoji,
+      before: picked.before,
+      after: picked.after,
+      prompt: `${picked.before}（　　）${picked.after}`,
+      answer: entry.word,
+      options: shuffleArray([entry.word, ...picked.distractors]),
+      speakText: `${picked.before}${entry.word}${picked.after}`,
+      speakLang: "zh-HK",
+      speakAfterAnswer: true
+    };
+  });
+}
+
+/**
+ * 轉換單一英文填充題目為統一格式（固定顯示全部 8 個考試範圍詞彙）
+ */
+function formatEnFillItem(item, categoryLabel) {
+  return {
+    subject: "enfill",
+    category: categoryLabel,
+    emoji: item.emoji,
+    before: item.before,
+    after: item.after,
+    prompt: `${item.before}___${item.after}`,
+    zhHint: item.zhHint,
+    answer: item.answer,
+    options: ENFILL_OPTIONS.slice(),
+    preserveOptionOrder: true,
+    speakText: `${item.before}${item.answer}${item.after}`,
+    speakLang: "en-US",
+    speakAfterAnswer: true
+  };
+}
+
+/**
+ * 依據所選英文短文出題（短文 1–3 按故事順序練習 10 格，綜合模式隨機抽 10 題）
+ */
+function pickEnFillQuestions(storyKey) {
+  if (storyKey === "mix") {
+    const allItems = [];
+    Object.values(ENFILL_STORIES).forEach((story) => {
+      story.items.forEach((item) => {
+        allItems.push(formatEnFillItem(item, story.title));
+      });
+    });
+    return shuffleArray(allItems).slice(0, QUESTIONS_PER_ROUND);
+  }
+
+  const story = ENFILL_STORIES[storyKey] || ENFILL_STORIES.s1;
+  return story.items.map((item) => formatEnFillItem(item, story.title));
+}
+
+/**
  * 切換主要畫面（首頁 / 答題 / 結算）
  */
 function showView(viewName) {
@@ -505,6 +749,7 @@ function startQuiz(subject, options = {}) {
   state.subject = subject;
   state.isReviewMode = false;
   state.showMathHint = true;
+  state.showWordBank = false;
 
   if (subject === "math") {
     state.questions = generateMathQuestions(QUESTIONS_PER_ROUND);
@@ -513,6 +758,11 @@ function startQuiz(subject, options = {}) {
   } else if (subject === "science") {
     state.scienceModule = options.module || state.scienceModule || "all";
     state.questions = pickScienceQuestions(state.scienceModule);
+  } else if (subject === "fillblank") {
+    state.questions = generateFillBlankQuestions();
+  } else if (subject === "enfill") {
+    state.enfillStory = options.story || state.enfillStory || "s1";
+    state.questions = pickEnFillQuestions(state.enfillStory);
   } else {
     state.questions = pickBankQuestions(CHINESE_BANK, "chinese", QUESTIONS_PER_ROUND);
   }
@@ -528,7 +778,11 @@ function startWrongReview() {
   state.isReviewMode = true;
   state.questions = state.wrongItems.map((q) => ({
     ...q,
-    options: q.isTrueFalse ? [TF_TRUE, TF_FALSE] : shuffleArray(q.options)
+    options: q.isTrueFalse
+      ? [TF_TRUE, TF_FALSE]
+      : q.preserveOptionOrder
+        ? q.options.slice()
+        : shuffleArray(q.options)
   }));
   beginQuestionLoop();
 }
@@ -554,6 +808,22 @@ function beginQuestionLoop() {
     dom.scienceModuleBar.querySelectorAll(".module-pill").forEach((pill) => {
       pill.classList.toggle("active", pill.dataset.module === state.scienceModule);
     });
+  }
+
+  // 英文填充非錯題模式顯示短文切換列並同步啟用狀態
+  const showEnfillBar = state.subject === "enfill" && !state.isReviewMode;
+  dom.enfillStoryBar.classList.toggle("hidden", !showEnfillBar);
+  if (showEnfillBar) {
+    dom.enfillStoryBar.querySelectorAll(".module-pill").forEach((pill) => {
+      pill.classList.toggle("active", pill.dataset.story === state.enfillStory);
+    });
+  }
+
+  // 依科目切換參考表內容（中文 15 字表或英文文法秘笈）
+  if (state.subject === "fillblank") {
+    renderWordBankPanel("fillblank");
+  } else if (state.subject === "enfill") {
+    renderWordBankPanel("enfill");
   }
 
   showView("quiz");
@@ -625,22 +895,49 @@ function renderQuestion() {
   dom.questionCounter.textContent = `第 ${state.currentIndex + 1} / ${total} 題`;
   dom.progressFill.style.width = `${(state.currentIndex / total) * 100}%`;
   dom.categoryTag.textContent = q.category;
-  dom.questionText.textContent = q.prompt;
 
-  // 控制數學提示按鈕、中文輔助按鈕與英文發音按鈕顯示狀態
+  // 詞語填充與英文填充題以互動空格方框顯示，其餘題型顯示純文字
+  const isFillBlank = q.subject === "fillblank";
+  const isEnFill = q.subject === "enfill";
+  const hasBlankSlot = isFillBlank || isEnFill;
+  if (hasBlankSlot) {
+    dom.questionText.innerHTML = "";
+    const blankSlot = document.createElement("span");
+    blankSlot.id = "blank-slot";
+    blankSlot.className = "blank-slot";
+    blankSlot.textContent = isEnFill ? "____" : "　　";
+    dom.questionText.append(
+      document.createTextNode(q.before),
+      blankSlot,
+      document.createTextNode(q.after)
+    );
+  } else {
+    dom.questionText.textContent = q.prompt;
+  }
+
+  // 控制數學提示按鈕、參考表按鈕、中文／文法提示按鈕與語音發音按鈕顯示狀態
   const isMath = q.subject === "math";
   dom.hintToggleBtn.classList.toggle("hidden", !isMath);
   dom.hintToggleBtn.textContent = state.showMathHint ? "👀 隱藏小圓點提示" : "👀 顯示小圓點提示";
 
+  dom.wordbankBtn.classList.toggle("hidden", !hasBlankSlot);
+  if (isFillBlank) {
+    dom.wordbankBtn.textContent = state.showWordBank ? "📋 隱藏15個生字表" : "📋 查看15個生字表";
+  } else if (isEnFill) {
+    dom.wordbankBtn.textContent = state.showWordBank ? "📘 隱藏文法秘笈" : "📘 查看文法秘笈";
+  }
+  dom.wordbankPanel.classList.toggle("hidden", !hasBlankSlot || !state.showWordBank);
+
   state.showZhHint = false;
   const hasZhHint = Boolean(q.zhHint);
   dom.zhHintBtn.classList.toggle("hidden", !hasZhHint);
-  dom.zhHintBtn.textContent = "🀄 顯示中文提示";
+  dom.zhHintBtn.textContent = isEnFill ? "💡 顯示文法提示" : "🀄 顯示中文提示";
   dom.questionZhHint.classList.add("hidden");
   dom.questionZhHint.textContent = q.zhHint || "";
 
   const canSpeakNow = Boolean(q.speakText) && !q.speakAfterAnswer;
   dom.speakBtn.classList.toggle("hidden", !canSpeakNow);
+  dom.speakBtn.textContent = hasBlankSlot ? "🔊 朗讀完整句子" : "🔊 聽發音";
 
   // 視覺輔助區
   if (isMath && q.mathAid) {
@@ -655,7 +952,8 @@ function renderQuestion() {
     }
   }
 
-  // 生成選項按鈕（較長句子自動加上縮小排版樣式）
+  // 生成選項按鈕（8 選項英文填充套用四欄精簡格線）
+  dom.optionsGrid.className = q.options.length > 4 ? "options-grid options-grid-8" : "options-grid";
   dom.optionsGrid.innerHTML = "";
   q.options.forEach((optionText, idx) => {
     const btn = document.createElement("button");
@@ -718,7 +1016,23 @@ function handleAnswer(selectedValue, selectedBtn) {
     playWrongSound();
   }
 
-  // 若為英文文法題，作答後開放朗讀完整句子按鈕
+  // 若為中文詞語填充或英文填充題，將正確詞語填入句中空格以便閱讀完整句子
+  if (q.subject === "fillblank" || q.subject === "enfill") {
+    const blankSlot = document.getElementById("blank-slot");
+    if (blankSlot) {
+      blankSlot.textContent = q.answer;
+      blankSlot.classList.add(isCorrect ? "filled-correct" : "filled-wrong");
+    }
+  }
+
+  // 若為英文填充答錯，自動顯示該題文法解析以加深記憶
+  if (!isCorrect && q.subject === "enfill" && q.zhHint) {
+    state.showZhHint = true;
+    dom.questionZhHint.classList.remove("hidden");
+    dom.zhHintBtn.textContent = "💡 隱藏文法提示";
+  }
+
+  // 若為文法或填充題，作答後開放朗讀完整句子按鈕
   if (q.speakText && q.speakAfterAnswer) {
     dom.speakBtn.classList.remove("hidden");
   }
@@ -794,11 +1108,13 @@ function finishRound() {
  * 綁定介面按鈕與鍵盤快捷鍵事件
  */
 function bindEvents() {
-  // 首頁四個科目按鈕
+  // 首頁六個科目按鈕
   document.querySelectorAll(".subject-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (btn.dataset.subject === "science") {
         startQuiz("science", { module: state.scienceModule || "all" });
+      } else if (btn.dataset.subject === "enfill") {
+        startQuiz("enfill", { story: state.enfillStory || "s1" });
       } else {
         startQuiz(btn.dataset.subject);
       }
@@ -814,11 +1130,25 @@ function bindEvents() {
     });
   });
 
-  // 科學科中文提示切換按鈕
+  // 英文填充短文切換按鈕
+  dom.enfillStoryBar.querySelectorAll(".module-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const selectedStory = pill.dataset.story;
+      if (!selectedStory) return;
+      startQuiz("enfill", { story: selectedStory });
+    });
+  });
+
+  // 科學科中文提示／英文填充文法提示切換按鈕
   dom.zhHintBtn.addEventListener("click", () => {
     state.showZhHint = !state.showZhHint;
     dom.questionZhHint.classList.toggle("hidden", !state.showZhHint);
-    dom.zhHintBtn.textContent = state.showZhHint ? "🀄 隱藏中文提示" : "🀄 顯示中文提示";
+    const isEnFill = state.subject === "enfill";
+    if (isEnFill) {
+      dom.zhHintBtn.textContent = state.showZhHint ? "💡 隱藏文法提示" : "💡 顯示文法提示";
+    } else {
+      dom.zhHintBtn.textContent = state.showZhHint ? "🀄 隱藏中文提示" : "🀄 顯示中文提示";
+    }
   });
 
   // 音效開關按鈕
@@ -849,11 +1179,22 @@ function bindEvents() {
     }
   });
 
-  // 英文朗讀發音按鈕
+  // 詞語填充 15 字表／英文文法秘笈切換按鈕
+  dom.wordbankBtn.addEventListener("click", () => {
+    state.showWordBank = !state.showWordBank;
+    dom.wordbankPanel.classList.toggle("hidden", !state.showWordBank);
+    if (state.subject === "enfill") {
+      dom.wordbankBtn.textContent = state.showWordBank ? "📘 隱藏文法秘笈" : "📘 查看文法秘笈";
+    } else {
+      dom.wordbankBtn.textContent = state.showWordBank ? "📋 隱藏15個生字表" : "📋 查看15個生字表";
+    }
+  });
+
+  // 朗讀發音按鈕（自動依題目語言切換英文或粵語）
   dom.speakBtn.addEventListener("click", () => {
     const q = state.questions[state.currentIndex];
     if (q && q.speakText) {
-      speakEnglish(q.speakText);
+      speakText(q.speakText, q.speakLang || "en-US");
     }
   });
 
@@ -864,17 +1205,19 @@ function bindEvents() {
   dom.playAgainBtn.addEventListener("click", () => {
     if (state.subject === "science") {
       startQuiz("science", { module: state.scienceModule });
+    } else if (state.subject === "enfill") {
+      startQuiz("enfill", { story: state.enfillStory });
     } else {
       startQuiz(state.subject);
     }
   });
   dom.retryWrongBtn.addEventListener("click", startWrongReview);
 
-  // 鍵盤操作支援（1~4 選答案，Enter / Space 下一題）
+  // 鍵盤操作支援（1~8 選答案，Enter / Space 下一題）
   document.addEventListener("keydown", (event) => {
     if (dom.quizView.classList.contains("hidden")) return;
 
-    if (!state.answered && ["1", "2", "3", "4"].includes(event.key)) {
+    if (!state.answered && ["1", "2", "3", "4", "5", "6", "7", "8"].includes(event.key)) {
       const idx = Number(event.key) - 1;
       const buttons = dom.optionsGrid.querySelectorAll(".option-btn");
       if (buttons[idx]) {
@@ -887,10 +1230,36 @@ function bindEvents() {
   });
 }
 
+/**
+ * 依科目建立參考表內容（中文 15 字表或英文文法秘笈）
+ */
+function renderWordBankPanel(mode = "fillblank") {
+  dom.wordbankPanel.innerHTML = "";
+  const isGrammar = mode === "enfill";
+  dom.wordbankPanel.classList.toggle("grammar-panel", isGrammar);
+
+  if (isGrammar) {
+    ENFILL_GRAMMAR_TIPS.forEach((tip) => {
+      const row = document.createElement("div");
+      row.className = "grammar-tip-row";
+      row.textContent = tip;
+      dom.wordbankPanel.appendChild(row);
+    });
+  } else {
+    FILLBLANK_WORDS.forEach((word, index) => {
+      const item = document.createElement("span");
+      item.className = "wordbank-item";
+      item.textContent = `${index + 1}. ${word}`;
+      dom.wordbankPanel.appendChild(item);
+    });
+  }
+}
+
 // 應用程式啟動入口
 function init() {
   loadStats();
   renderHeaderStats();
+  renderWordBankPanel();
   bindEvents();
   showView("home");
 }

@@ -67,6 +67,20 @@
           <span class="subject-name">科學探索</span>
           <span class="subject-desc">P.1 Science 四大單元模擬試題</span>
         </button>
+
+        <!-- 詞語填充按鈕 -->
+        <button class="subject-card subject-fillblank" type="button" data-subject="fillblank">
+          <span class="subject-emoji" aria-hidden="true">✏️</span>
+          <span class="subject-name">詞語填充</span>
+          <span class="subject-desc">15 個中文必考詞語供詞填充遊戲</span>
+        </button>
+
+        <!-- 英文短文填充按鈕 -->
+        <button class="subject-card subject-enfill" type="button" data-subject="enfill">
+          <span class="subject-emoji" aria-hidden="true">📝</span>
+          <span class="subject-name">英文填充</span>
+          <span class="subject-desc">is / am / are (not) / has / have 短文填充</span>
+        </button>
       </section>
 
       <footer class="home-footer">
@@ -104,6 +118,14 @@
         <button class="module-pill" type="button" data-module="m4">M4 地球</button>
       </div>
 
+      <!-- 英文填充故事切換列 -->
+      <div id="enfill-story-bar" class="module-bar hidden" role="group" aria-label="英文短文選單">
+        <button class="module-pill active" type="button" data-story="s1">短文1：Amy的小兔</button>
+        <button class="module-pill" type="button" data-story="s2">短文2：Tom的校園</button>
+        <button class="module-pill" type="button" data-story="s3">短文3：公園與寵物</button>
+        <button class="module-pill" type="button" data-story="mix">隨機綜合（10題）</button>
+      </div>
+
       <!-- 題目卡片 -->
       <section id="question-card" class="question-card">
         <div class="question-meta">
@@ -111,6 +133,9 @@
           <div class="question-tools">
             <button id="hint-toggle-btn" class="tool-btn hidden" type="button">
               👀 隱藏小圓點提示
+            </button>
+            <button id="wordbank-btn" class="tool-btn hidden" type="button">
+              📋 查看15個生字表
             </button>
             <button id="zh-hint-btn" class="tool-btn hidden" type="button">
               🀄 顯示中文提示
@@ -120,6 +145,9 @@
             </button>
           </div>
         </div>
+
+        <!-- 詞語填充 15 字參考表 -->
+        <div id="wordbank-panel" class="wordbank-panel hidden" aria-label="15個生字參考表"></div>
 
         <!-- 視覺輔助區（數學圓點或圖示 Emoji） -->
         <div id="visual-aid" class="visual-aid"></div>
