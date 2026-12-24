@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小小溫習樂園 - 6歲互動溫習網</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 主容器 -->
+  <div class="app-container">
+    <!-- 頂部導覽與統計列 -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌟</span>
+        <h1 class="brand-title">小小溫習樂園</h1>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill stat-stars" title="累積獲得的星星總數">
+          <span aria-hidden="true">⭐</span>
+          <span>總星星：</span>
+          <strong id="total-stars">0</strong>
+        </div>
+        <div class="stat-pill stat-rounds" title="今天完成的溫習回合數">
+          <span aria-hidden="true">📅</span>
+          <span>今日回合：</span>
+          <strong id="today-rounds">0</strong>
+        </div>
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="切換音效開關" title="切換音效">
+          🔊 音效開
+        </button>
+      </div>
+    </header>
+
+    <!-- 首頁：選擇溫習科目 -->
+    <main id="home-view" class="view-section">
+      <section class="welcome-banner">
+        <h2>今天想溫習哪一科呢？</h2>
+        <p>每回合 10 題，答對題目可以收集星星獎勵！</p>
+      </section>
+
+      <section class="subject-grid" aria-label="溫習科目選單">
+        <!-- 數學科按鈕 -->
+        <button class="subject-card subject-math" type="button" data-subject="math">
+          <span class="subject-emoji" aria-hidden="true">🔢</span>
+          <span class="subject-name">數學挑戰</span>
+          <span class="subject-desc">50 以內加減法與數數練習</span>
+        </button>
+
+        <!-- 英文科按鈕 -->
+        <button class="subject-card subject-english" type="button" data-subject="english">
+          <span class="subject-emoji" aria-hidden="true">🔤</span>
+          <span class="subject-name">英文樂園</span>
+          <span class="subject-desc">基礎生字發音與簡單文法</span>
+        </button>
+
+        <!-- 中文科按鈕 -->
+        <button class="subject-card subject-chinese" type="button" data-subject="chinese">
+          <span class="subject-emoji" aria-hidden="true">📖</span>
+          <span class="subject-name">中文天地</span>
+          <span class="subject-desc">常用量詞配搭與反義詞</span>
+        </button>
+
+        <!-- 科學科按鈕 -->
+        <button class="subject-card subject-science" type="button" data-subject="science">
+          <span class="subject-emoji" aria-hidden="true">🔬</span>
+          <span class="subject-name">科學探索</span>
+          <span class="subject-desc">P.1 Science 四大單元模擬試題</span>
+        </button>
+      </section>
+
+      <footer class="home-footer">
+        <button id="reset-stats-btn" class="text-btn" type="button">
+          重設累積紀錄
+        </button>
+      </footer>
+    </main>
+
+    <!-- 答題區 -->
+    <main id="quiz-view" class="view-section hidden">
+      <!-- 答題頂部狀態列 -->
+      <div class="quiz-topbar">
+        <button id="back-home-btn" class="secondary-btn" type="button">
+          ← 返回首頁
+        </button>
+        <span id="subject-badge" class="subject-badge">數學挑戰</span>
+        <div class="quiz-metrics">
+          <span id="question-counter" class="counter-badge">第 1 / 10 題</span>
+          <span id="round-stars" class="round-stars-badge">⭐ 0</span>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="progress-track" aria-label="答題進度">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <!-- 科學科單元切換列 -->
+      <div id="science-module-bar" class="module-bar hidden" role="group" aria-label="科學單元選單">
+        <button class="module-pill active" type="button" data-module="all">全部單元（10題）</button>
+        <button class="module-pill" type="button" data-module="m1">M1 身體</button>
+        <button class="module-pill" type="button" data-module="m2">M2 科技</button>
+        <button class="module-pill" type="button" data-module="m3">M3 動植物</button>
+        <button class="module-pill" type="button" data-module="m4">M4 地球</button>
+      </div>
+
+      <!-- 題目卡片 -->
+      <section id="question-card" class="question-card">
+        <div class="question-meta">
+          <span id="category-tag" class="category-tag">加法練習</span>
+          <div class="question-tools">
+            <button id="hint-toggle-btn" class="tool-btn hidden" type="button">
+              👀 隱藏小圓點提示
+            </button>
+            <button id="zh-hint-btn" class="tool-btn hidden" type="button">
+              🀄 顯示中文提示
+            </button>
+            <button id="speak-btn" class="tool-btn hidden" type="button">
+              🔊 聽發音
+            </button>
+          </div>
+        </div>
+
+        <!-- 視覺輔助區（數學圓點或圖示 Emoji） -->
+        <div id="visual-aid" class="visual-aid"></div>
+
+        <!-- 題目文字 -->
+        <h2 id="question-text" class="question-text"></h2>
+        <!-- 科學科中文輔助提示 -->
+        <p id="question-zh-hint" class="question-zh-hint hidden"></p>
+
+        <!-- 四選一按鈕區 -->
+        <div id="options-grid" class="options-grid" role="group" aria-label="選項清單"></div>
+
+        <!-- 答題回饋區 -->
+        <div id="feedback-box" class="feedback-box hidden" aria-live="polite">
+          <p id="feedback-text" class="feedback-text"></p>
+          <button id="next-btn" class="primary-btn" type="button">
+            下一題 →
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 結算獎勵區 -->
+    <main id="result-view" class="view-section hidden">
+      <section class="result-card">
+        <div id="result-emoji" class="result-emoji" aria-hidden="true">🏆</div>
+        <h2 id="result-title" class="result-title">太棒了！溫習完成</h2>
+        <p id="result-summary" class="result-summary"></p>
+
+        <!-- 錯題回顧列表 -->
+        <div id="wrong-review" class="wrong-review hidden">
+          <h3>📝 錯題小筆記（記住正確答案喔）</h3>
+          <ul id="wrong-list" class="wrong-list"></ul>
+        </div>
+
+        <!-- 結算操作按鈕 -->
+        <div class="result-actions">
+          <button id="retry-wrong-btn" class="accent-btn hidden" type="button">
+            🔁 重溫錯題
+          </button>
+          <button id="play-again-btn" class="primary-btn" type="button">
+            🎮 再玩一回合
+          </button>
+          <button id="result-home-btn" class="secondary-btn" type="button">
+            🏠 選擇其他科目
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
