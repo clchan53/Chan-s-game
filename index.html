@@ -79,7 +79,7 @@
         <button class="subject-card subject-enfill" type="button" data-subject="enfill">
           <span class="subject-emoji" aria-hidden="true">📝</span>
           <span class="subject-name">英文填充</span>
-          <span class="subject-desc">is / am / are (not) / has / have 短文填充</span>
+          <span class="subject-desc">be 動詞 / has / have 與疑問詞（Wh-）填充</span>
         </button>
       </section>
 
@@ -118,12 +118,15 @@
         <button class="module-pill" type="button" data-module="m4">M4 地球</button>
       </div>
 
-      <!-- 英文填充故事切換列 -->
-      <div id="enfill-story-bar" class="module-bar hidden" role="group" aria-label="英文短文選單">
-        <button class="module-pill active" type="button" data-story="s1">短文1：Amy的小兔</button>
-        <button class="module-pill" type="button" data-story="s2">短文2：Tom的校園</button>
-        <button class="module-pill" type="button" data-story="s3">短文3：公園與寵物</button>
-        <button class="module-pill" type="button" data-story="mix">隨機綜合（10題）</button>
+      <!-- 英文填充模式切換列（be動詞/has/have 短文 ＋ 疑問詞對話） -->
+      <div id="enfill-story-bar" class="module-bar hidden" role="group" aria-label="英文填充題組選單">
+        <button class="module-pill active" type="button" data-story="s1">動詞1：Amy的小兔</button>
+        <button class="module-pill" type="button" data-story="s2">動詞2：Tom的校園</button>
+        <button class="module-pill" type="button" data-story="s3">動詞3：公園與寵物</button>
+        <button class="module-pill" type="button" data-story="mix">動詞綜合（10題）</button>
+        <button class="module-pill" type="button" data-story="qw1">疑問詞1：Ken的間尺</button>
+        <button class="module-pill" type="button" data-story="qw2">疑問詞2：校園日常</button>
+        <button class="module-pill" type="button" data-story="qwmix">疑問詞綜合（10題）</button>
       </div>
 
       <!-- 題目卡片 -->
@@ -154,6 +157,8 @@
 
         <!-- 題目文字 -->
         <h2 id="question-text" class="question-text"></h2>
+        <!-- 疑問詞對話答句線索區 -->
+        <p id="question-reply" class="question-reply hidden"></p>
         <!-- 科學科中文輔助提示 -->
         <p id="question-zh-hint" class="question-zh-hint hidden"></p>
 

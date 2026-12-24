@@ -259,12 +259,26 @@ const FILLBLANK_BANK = [
 // 英文短文填充：考試範圍 8 個固定選項（對應 is (not) / am (not) / are (not) / has / have）
 const ENFILL_OPTIONS = ["is", "is not", "am", "am not", "are", "are not", "has", "have"];
 
+// 英文疑問詞填充：7 個固定選項（完全對應工作紙排列順序）
+const QWORD_OPTIONS = ["What", "Where", "When", "Who", "Why", "How", "How old"];
+
 // 英文短文填充：文法秘笈對照表
 const ENFILL_GRAMMAR_TIPS = [
   "👤 I（我）→ 「是」用 am / am not ｜ 「有」用 have",
   "🐾 He / She / It / 單數名詞 → 「是」用 is / is not ｜ 「有」用 has",
   "👨‍👩‍👧‍👦 We / They / You / 複數（A and B）→ 「是」用 are / are not ｜ 「有」用 have",
   "🔎 留意上下文反義線索（如 small ↔ big、love ↔ afraid、early ↔ late），需要否定時記得加 not！"
+];
+
+// 英文疑問詞填充：疑問詞秘笈對照表
+const QWORD_GRAMMAR_TIPS = [
+  "❓ What（甚麼）→ 問事物、顏色、名稱（例如：green / mango / pencils）",
+  "📍 Where（哪裡）→ 問地點、位置（例如：the library / in the classroom）",
+  "⏰ When（何時）→ 問時間、日期（例如：in the morning / at ten o'clock / in October）",
+  "👤 Who（誰）→ 問人物（例如：My dad / Miss Lam / My sister）",
+  "💡 Why（為甚麼）→ 問原因，答句常見關鍵字 Because...",
+  "🚌 How（怎樣）→ 問方法、交通工具、感受（例如：by school bus / happy / L-I-L-Y）",
+  "🎂 How old（幾歲）→ 問年齡（例如：four years old / six years old）"
 ];
 
 // 英文短文填充題庫（3 篇 10 格情境短文，共 30 題，對應模擬試題與考試範圍）
@@ -316,6 +330,45 @@ const ENFILL_STORIES = {
   }
 };
 
+// 英文疑問詞填充題庫（Exercise 1 原卷模擬＋校園與生活延伸對話，共 21 題）
+const QWORD_STORIES = {
+  qw1: {
+    title: "疑問詞1：Ken的間尺",
+    items: [
+      { emoji: "😢📏", before: "Amy: Ken, ", after: " do you cry?", replyBefore: "Ken: ", replyClue: "Because", replyAfter: " I can't find my favourite ruler.", answer: "Why", zhHint: "答句有「Because（因為）」，問原因要用 Why。" },
+      { emoji: "🎨📏", before: "Amy: ", after: " colour is it?", replyBefore: "Ken: It is ", replyClue: "green", replyAfter: ".", answer: "What", zhHint: "答句回答顏色「green（綠色）」，問「甚麼顏色」用 What。" },
+      { emoji: "🎁👨", before: "Amy: ", after: " buys you the ruler?", replyBefore: "Ken: ", replyClue: "My dad", replyAfter: " buys me the ruler on my birthday.", answer: "Who", zhHint: "答句是人物「My dad（爸爸）」，問「誰」用 Who。" },
+      { emoji: "📚🔍", before: "Amy: Oh, you must be sad. ", after: " do you lose it?", replyBefore: "Ken: I take it to ", replyClue: "the library", replyAfter: ", but now I can't find it.", answer: "Where", zhHint: "答句是地點「the library（圖書館）」，問「哪裡」用 Where。" },
+      { emoji: "🌅📚", before: "Amy: ", after: " do you go to the library?", replyBefore: "Ken: I go there ", replyClue: "in the morning today", replyAfter: ".", answer: "When", zhHint: "答句是時間「in the morning today（今天早上）」，問「何時」用 When。" },
+      { emoji: "😊📏", before: "Amy: ", after: " do you feel now?", replyBefore: "Ken: I feel ", replyClue: "happy", replyAfter: " now because we found my ruler!", answer: "How", zhHint: "答句回答感受「happy（開心）」，問「感覺怎樣」用 How。" },
+      { emoji: "🎂👦", before: "Amy: By the way, ", after: " is your little brother?", replyBefore: "Ken: He is ", replyClue: "four years old", replyAfter: ".", answer: "How old", zhHint: "答句回答年齡「four years old（四歲）」，問「幾歲」用 How old。" }
+    ]
+  },
+  qw2: {
+    title: "疑問詞2：校園日常",
+    items: [
+      { emoji: "🎂👧", before: "Ben: ", after: " are you, Lily?", replyBefore: "Lily: I am ", replyClue: "six years old", replyAfter: ".", answer: "How old", zhHint: "答句回答年齡「six years old」，問「幾歲」用 How old。" },
+      { emoji: "🚌🏫", before: "Ben: ", after: " do you go to school every day?", replyBefore: "Lily: I go to school ", replyClue: "by school bus", replyAfter: ".", answer: "How", zhHint: "答句是交通方式「by school bus（搭校巴）」，問「怎樣去」用 How。" },
+      { emoji: "👩‍🏫📖", before: "Ben: ", after: " is your English teacher?", replyBefore: "Lily: ", replyClue: "Miss Lam", replyAfter: " is my English teacher.", answer: "Who", zhHint: "答句是人物「Miss Lam（林老師）」，問「誰」用 Who。" },
+      { emoji: "🏫📍", before: "Ben: ", after: " is your classroom?", replyBefore: "Lily: It is ", replyClue: "on the second floor", replyAfter: ".", answer: "Where", zhHint: "答句是位置「on the second floor（二樓）」，問「哪裡」用 Where。" },
+      { emoji: "✏️🎒", before: "Ben: ", after: " is in your pencil case?", replyBefore: "Lily: There are ", replyClue: "two pencils and an eraser", replyAfter: ".", answer: "What", zhHint: "答句是物品「鉛筆和橡皮擦」，問「有甚麼」用 What。" },
+      { emoji: "⏰🔔", before: "Ben: ", after: " is recess time?", replyBefore: "Lily: It is ", replyClue: "at ten o'clock", replyAfter: ".", answer: "When", zhHint: "答句是時間「at ten o'clock（十點）」，問「何時」用 When。" },
+      { emoji: "🎨🐾", before: "Ben: ", after: " do you like art lessons?", replyBefore: "Lily: ", replyClue: "Because", replyAfter: " I love drawing animals.", answer: "Why", zhHint: "答句有「Because（因為）」，問原因用 Why。" },
+      { emoji: "🍱🏫", before: "Ben: ", after: " do you eat lunch?", replyBefore: "Lily: I eat lunch ", replyClue: "in the classroom", replyAfter: ".", answer: "Where", zhHint: "答句是地點「in the classroom（在課室裡）」，問「哪裡」用 Where。" },
+      { emoji: "🥭😋", before: "Ben: ", after: " is your favourite fruit?", replyBefore: "Lily: My favourite fruit is ", replyClue: "mango", replyAfter: ".", answer: "What", zhHint: "答句是事物名稱「mango（芒果）」，問「甚麼」用 What。" },
+      { emoji: "🔤✍️", before: "Ben: ", after: " do you spell your name?", replyBefore: "Lily: ", replyClue: "L-I-L-Y", replyAfter: ", Lily.", answer: "How", zhHint: "答句回答拼寫方式「L-I-L-Y」，問「怎樣拼」用 How。" }
+    ]
+  }
+};
+
+// 疑問詞綜合模式額外補充題（與 qw1、qw2 合計共 21 題）
+const QWORD_EXTRA_ITEMS = [
+  { emoji: "💯😄", before: "Mum: ", after: " are you smiling, Sam?", replyBefore: "Sam: ", replyClue: "Because", replyAfter: " I get full marks in the test!", answer: "Why", zhHint: "答句有「Because（因為）」，問原因用 Why。" },
+  { emoji: "🎉📅", before: "Dad: ", after: " is your birthday?", replyBefore: "Sam: My birthday is ", replyClue: "in October", replyAfter: ".", answer: "When", zhHint: "答句是月份時間「in October（十月）」，問「何時」用 When。" },
+  { emoji: "👧🐶", before: "Mum: ", after: " is playing with the dog?", replyBefore: "Sam: ", replyClue: "My sister", replyAfter: " is playing with it.", answer: "Who", zhHint: "答句是人物「My sister（姐姐／妹妹）」，問「誰」用 Who。" },
+  { emoji: "🐶🎂", before: "Dad: ", after: " is our puppy?", replyBefore: "Sam: It is ", replyClue: "two years old", replyAfter: ".", answer: "How old", zhHint: "答句是年齡「two years old（兩歲）」，問「幾歲」用 How old。" }
+];
+
 // 應用程式執行狀態
 const state = {
   stats: {
@@ -362,6 +415,7 @@ const dom = {
   speakBtn: document.getElementById("speak-btn"),
   visualAid: document.getElementById("visual-aid"),
   questionText: document.getElementById("question-text"),
+  questionReply: document.getElementById("question-reply"),
   questionZhHint: document.getElementById("question-zh-hint"),
   optionsGrid: document.getElementById("options-grid"),
   feedbackBox: document.getElementById("feedback-box"),
@@ -716,9 +770,56 @@ function formatEnFillItem(item, categoryLabel) {
 }
 
 /**
- * 依據所選英文短文出題（短文 1–3 按故事順序練習 10 格，綜合模式隨機抽 10 題）
+ * 轉換單一疑問詞填充題目為統一格式（固定顯示全部 7 個疑問詞）
+ */
+function formatQWordItem(item, categoryLabel) {
+  const fullReply = `${item.replyBefore}${item.replyClue}${item.replyAfter}`;
+  return {
+    subject: "enfill",
+    enfillKind: "qword",
+    category: categoryLabel,
+    emoji: item.emoji,
+    before: item.before,
+    after: item.after,
+    replyBefore: item.replyBefore,
+    replyClue: item.replyClue,
+    replyAfter: item.replyAfter,
+    prompt: `${item.before}___${item.after}`,
+    zhHint: item.zhHint,
+    answer: item.answer,
+    options: QWORD_OPTIONS.slice(),
+    preserveOptionOrder: true,
+    speakText: `${item.before}${item.answer}${item.after} ${fullReply}`,
+    speakLang: "en-US",
+    speakAfterAnswer: true
+  };
+}
+
+/**
+ * 判斷目前英文填充選擇的是否為疑問詞題組
+ */
+function isQWordStory(storyKey) {
+  return storyKey === "qw1" || storyKey === "qw2" || storyKey === "qwmix";
+}
+
+/**
+ * 依據所選英文短文或疑問詞題組出題
  */
 function pickEnFillQuestions(storyKey) {
+  if (storyKey === "qwmix") {
+    const allQWords = [
+      ...QWORD_STORIES.qw1.items.map((item) => formatQWordItem(item, QWORD_STORIES.qw1.title)),
+      ...QWORD_STORIES.qw2.items.map((item) => formatQWordItem(item, QWORD_STORIES.qw2.title)),
+      ...QWORD_EXTRA_ITEMS.map((item) => formatQWordItem(item, "疑問詞生活對話"))
+    ];
+    return shuffleArray(allQWords).slice(0, QUESTIONS_PER_ROUND);
+  }
+
+  if (QWORD_STORIES[storyKey]) {
+    const story = QWORD_STORIES[storyKey];
+    return story.items.map((item) => formatQWordItem(item, story.title));
+  }
+
   if (storyKey === "mix") {
     const allItems = [];
     Object.values(ENFILL_STORIES).forEach((story) => {
@@ -819,11 +920,11 @@ function beginQuestionLoop() {
     });
   }
 
-  // 依科目切換參考表內容（中文 15 字表或英文文法秘笈）
+  // 依科目切換參考表內容（中文 15 字表、英文動詞秘笈或疑問詞秘笈）
   if (state.subject === "fillblank") {
     renderWordBankPanel("fillblank");
   } else if (state.subject === "enfill") {
-    renderWordBankPanel("enfill");
+    renderWordBankPanel(isQWordStory(state.enfillStory) ? "qword" : "enfill");
   }
 
   showView("quiz");
@@ -913,6 +1014,21 @@ function renderQuestion() {
     );
   } else {
     dom.questionText.textContent = q.prompt;
+  }
+
+  // 若為疑問詞對話題，顯示帶有關鍵字標記的答句線索
+  const hasReply = Boolean(q.replyClue);
+  dom.questionReply.classList.toggle("hidden", !hasReply);
+  dom.questionReply.innerHTML = "";
+  if (hasReply) {
+    const clueMark = document.createElement("mark");
+    clueMark.className = "clue-highlight";
+    clueMark.textContent = q.replyClue;
+    dom.questionReply.append(
+      document.createTextNode(q.replyBefore || ""),
+      clueMark,
+      document.createTextNode(q.replyAfter || "")
+    );
   }
 
   // 控制數學提示按鈕、參考表按鈕、中文／文法提示按鈕與語音發音按鈕顯示狀態
@@ -1231,15 +1347,16 @@ function bindEvents() {
 }
 
 /**
- * 依科目建立參考表內容（中文 15 字表或英文文法秘笈）
+ * 依科目建立參考表內容（中文 15 字表、英文動詞秘笈或疑問詞秘笈）
  */
 function renderWordBankPanel(mode = "fillblank") {
   dom.wordbankPanel.innerHTML = "";
-  const isGrammar = mode === "enfill";
+  const isGrammar = mode === "enfill" || mode === "qword";
   dom.wordbankPanel.classList.toggle("grammar-panel", isGrammar);
 
   if (isGrammar) {
-    ENFILL_GRAMMAR_TIPS.forEach((tip) => {
+    const tips = mode === "qword" ? QWORD_GRAMMAR_TIPS : ENFILL_GRAMMAR_TIPS;
+    tips.forEach((tip) => {
       const row = document.createElement("div");
       row.className = "grammar-tip-row";
       row.textContent = tip;

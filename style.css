@@ -550,6 +550,27 @@ button:active:not(:disabled) {
   color: var(--text-main);
 }
 
+/* 疑問詞對話答句線索框 */
+.question-reply {
+  margin: -10px 0 20px;
+  padding: 12px 18px;
+  text-align: center;
+  font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+}
+
+.clue-highlight {
+  background: #fef08a;
+  color: #713f12;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
 /* 科學科中文提示文字 */
 .question-zh-hint {
   margin: -12px 0 18px;
